@@ -92,7 +92,8 @@ open ~/Applications/Javis.app             # 或 Spotlight（⌘ 空格）搜索 
 | 权限 | 用途 |
 |---|---|
 | 屏幕录制 | 截屏、OCR、`screen_look` |
-| 辅助功能 + 自动化（System Events） | 读取窗口标题；用 AppleScript 控制音乐、提醒事项等 |
+| 辅助功能 | 读取当前窗口的标题（没有时改用屏幕录制权限读取；前台应用名不需要权限） |
+| 自动化 | 用 AppleScript 控制音乐、提醒事项等应用（第一次用到某个应用时系统单独询问） |
 | 麦克风 | 语音（首次使用时系统弹窗）。Mac mini 等台式机没有内置麦克风，需外接 USB 麦克风、带麦耳机或 AirPods |
 | 日历 / 提醒事项 | `calendar_today` / `reminders_add`（首次访问时系统弹窗） |
 
@@ -300,7 +301,7 @@ run/             单实例锁、给正在运行的 Javis 的请求（如“打�
 
 ```
 javis/
-├── perception/    感知：前台窗口(osascript)、空闲(ioreg)、截屏(screencapture)、Apple Vision OCR
+├── perception/    感知：前台窗口、空闲时长、截屏（ScreenCaptureKit）都直接调系统接口；Apple Vision OCR
 ├── memory/        活动段、SQLite（时间线 / 会话 FTS5 / 建议反馈）、Hermes 式记忆、摘要
 ├── skills/        Hermes 式技能库与 frontmatter 解析
 ├── agent/         系统提示词组装、会话编排（冻结提示词、复盘、晨报、日报）、安全扫描

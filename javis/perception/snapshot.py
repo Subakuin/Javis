@@ -48,11 +48,12 @@ class Sensor:
             interval = self.cfg.get("screenshot_interval", 60)
             if changed or now - self._last_shot_ts >= interval:
                 path = self.shot_dir / time.strftime("%Y%m%d") / f"{int(now)}.jpg"
-                if macos.capture_screen(path):
+                ok, image = macos.screenshot(path)
+                if ok:
                     snap.screenshot = str(path)
                     self._last_shot_ts = now
-                    if self.cfg.get("ocr", True) and ocr.available():
-                        snap.screen_text = ocr.recognize_text(path)
+                    if self.cfg.get("ocr", True) and ocr.available():  # 有内存里的图就直接识别，不再读文件
+                        snap.screen_text = ocr.recognize_image(image) if image is not None else ocr.recognize_text(path)
 
         self._last_key = snap.key
         return snap

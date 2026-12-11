@@ -910,11 +910,10 @@ function drawPermissions(card, p) {
     } catch (err) { toast(err.message, "error"); e.currentTarget.disabled = false; }
   }}, label);
   card.replaceChildren(
-    row("辅助功能", statusLine(statusText(p.accessibility, "已允许", "未允许"), "读取窗口标题；没有它只能看到应用名"), act("accessibility", "打开系统设置")),
+    row("辅助功能", statusLine(statusText(p.accessibility, "已允许", "未允许"), "读取当前窗口的标题（没有时改用屏幕录制权限读取）"), act("accessibility", "打开系统设置")),
     row("屏幕录制", statusLine(statusText(p.screen, "已允许", "未允许"), "截屏理解你在做什么"),
       [p.screen ? null : act("screen", "请求授权", true), act("screen", "打开系统设置")]),
-    row("自动化（System Events）", statusLine(statusText(p.automation, "已允许", "未允许", "未检查"), "读取前台窗口；检查时可能会弹出授权框"),
-      [act("automation", "检查"), act("automation", "打开系统设置")]),
+    row("自动化", "用 AppleScript 控制音乐、提醒事项等应用；第一次用到某个应用时，系统会单独询问", act("automation", "打开系统设置")),
     row("麦克风", statusLine(statusText(micOk, micText, micText, micText), "语音唤醒和语音指令"),
       [micOk || p.mic_device === false ? null : act("microphone", "请求授权"), act("microphone", "打开系统设置")]));
 }

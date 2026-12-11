@@ -53,7 +53,7 @@ def _osascript(script: str, timeout: float = 8) -> subprocess.CompletedProcess:
 
 
 def automation_allowed() -> bool | None:
-    """能否控制 System Events（读取前台窗口要用）。还没决定时会弹出授权框。"""
+    """能否控制 System Events（只有没装 PyObjC、退回 osascript 读取前台窗口时才用到）。还没决定时会弹出授权框。"""
     try:
         r = _osascript('tell application "System Events" to get name of first process whose frontmost is true')
     except (OSError, subprocess.TimeoutExpired):

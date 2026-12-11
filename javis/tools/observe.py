@@ -57,9 +57,12 @@ def screen_look_tool(data_dir: Path, blacklist: set[str]) -> Tool:
         if app.lower() in blacklist:
             return ToolResult.error(f"当前前台是隐私应用（{app}），不截屏。")
         path = data_dir / "screenshots" / "look" / f"{int(time.time())}.jpg"
-        if not macos.capture_screen(path):
+        ok, image = macos.screenshot(path)
+        if not ok:
             return ToolResult.error("截屏失败：请在 系统设置 → 隐私与安全性 → 屏幕录制 中允许运行 Javis 的程序")
-        text = ocr.recognize_text(path, max_chars=3000) if ocr.available() else ""
+        text = ""
+        if ocr.available():
+            text = ocr.recognize_image(image, 3000) if image is not None else ocr.recognize_text(path, max_chars=3000)
         head = f"前台：{app} — {title or '(无标题)'}\n"
         return ToolResult(head + (f"屏幕文字（OCR）：\n{text}" if text else "（未启用 OCR，请直接看截图）"),
                           images=[str(path)])

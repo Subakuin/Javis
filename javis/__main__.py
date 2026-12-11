@@ -40,8 +40,8 @@ def cmd_doctor(cfg: dict) -> int:
 
     print("== 感知 ==")
     app, title = macos.frontmost_window()
-    _ok(bool(app), f"前台窗口：{app} — {title or '(标题为空：需授予「辅助功能」权限)'}",
-        "无法读取前台应用：系统设置 → 隐私与安全性 → 自动化/辅助功能，允许你的终端（从 Javis.app 启动时是 Javis）")
+    _ok(bool(app), f"前台窗口：{app} — {title or '(标题为空：需授予「辅助功能」或「屏幕录制」权限)'}",
+        "无法读取前台应用：没装 PyObjC 时要用 System Events，到 系统设置 → 隐私与安全性 → 自动化 里允许你的终端")
     print(f"✅ 空闲时长：{macos.idle_seconds():.1f}s")
     p = Path(tempfile.gettempdir()) / "javis_doctor.jpg"
     _ok(macos.capture_screen(p) and p.stat().st_size > 50_000, "截屏正常",

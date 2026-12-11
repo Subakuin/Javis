@@ -45,7 +45,7 @@ Javis 只通过 `import` 使用它们，没有修改或打包它们的代码。�
 |---|---|---|
 | [anthropic](https://github.com/anthropics/anthropic-sdk-python) | Claude API 官方 SDK | Apache-2.0 |
 | [rumps](https://github.com/jaredks/rumps) | 菜单栏 App | BSD-3-Clause |
-| [PyObjC](https://github.com/ronaldoussoren/pyobjc)（pyobjc-framework-Vision、Quartz、WebKit、UserNotifications 等） | 调用 Apple Vision（本地 OCR）、Quartz、WebKit（设置窗口）、UserNotifications（以 Javis 的名义发通知）和 AppKit | MIT |
+| [PyObjC](https://github.com/ronaldoussoren/pyobjc)（pyobjc-framework-Vision、Quartz、ApplicationServices、ScreenCaptureKit、WebKit、UserNotifications 等） | 调用 Apple Vision（本地 OCR）、Quartz（空闲时长、窗口列表）、ApplicationServices（辅助功能接口，读取当前窗口标题）、ScreenCaptureKit（截屏）、WebKit（设置窗口）、UserNotifications（以 Javis 的名义发通知）和 AppKit | MIT |
 | [tomlkit](https://github.com/python-poetry/tomlkit) | 写回 `config.toml` 时保留注释和顺序 | MIT |
 | [PyYAML](https://github.com/yaml/pyyaml) | 解析技能的 frontmatter（可选，没有时用内置的简易解析） | MIT |
 | [certifi](https://github.com/certifi/python-certifi) | HTTPS 根证书（Mozilla CA 证书包） | MPL-2.0 |
@@ -76,7 +76,7 @@ Javis 只通过 `import` 使用它们，没有修改或打包它们的代码。�
 | Microsoft Edge 在线语音（通过 edge-tts） | 可选的语音合成 | 非官方接口，按微软的服务条款，可能随时变化 |
 | [ElevenLabs](https://elevenlabs.io/) | 可选的语音合成 | 按 ElevenLabs 的服务条款 |
 
-Javis 还使用了 macOS 自带的能力：Apple Vision 文字识别、`say` 语音合成、`screencapture` 截屏，以及通过 AppleScript 读取前台窗口和日历、控制应用。
+Javis 还使用了 macOS 自带的能力：Apple Vision 文字识别、ScreenCaptureKit 截屏、辅助功能接口（读取窗口标题）、`say` 语音合成，以及通过 AppleScript 读取日历、控制应用。没装 PyObjC 时，观察功能退回系统自带的 `osascript`、`ioreg` 和 `screencapture` 命令。
 
 ## 5. 商标
 

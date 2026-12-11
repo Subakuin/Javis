@@ -2,7 +2,9 @@
 anthropic>=2.0                    # Claude 官方 SDK
 rumps>=0.4.0                      # 菜单栏 App
 pyobjc-framework-Vision>=10.0     # 本地 OCR（Apple Vision）
-pyobjc-framework-Quartz>=10.0
+pyobjc-framework-Quartz>=10.0     # 空闲时长、窗口列表、图片读写
+pyobjc-framework-ApplicationServices>=10.0  # 读取当前窗口标题（辅助功能接口）
+pyobjc-framework-ScreenCaptureKit>=10.0     # 在进程里截屏（macOS 14 起；没有就用 screencapture 命令）
 pyobjc-framework-WebKit>=10.0     # 设置窗口（原生窗口里的网页界面）
 pyobjc-framework-UserNotifications>=10.0  # 通知以 Javis 的名义发出（没有它就退回 osascript，显示为「脚本编辑器」）
 tomlkit>=0.12                     # 设置界面写回 config.toml 时保留注释
