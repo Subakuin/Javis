@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 虚拟环境与本机环境变量
+.venv/
+.env
+
+# 个人配置（称呼、城市、代理、模型等）：首次运行时从 config.example.toml 生成，不提交
+config.toml
+config.toml.bak
+
+# 系统和编辑器产生的文件
+.DS_Store
+*.log
+.playwright-mcp/
+.idea/
+.vscode/

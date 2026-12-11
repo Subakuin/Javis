@@ -1,0 +1,10 @@
+# 核心功能只依赖 Python 标准库（3.11+）。以下为推荐安装：
+anthropic>=2.0                    # Claude 官方 SDK
+rumps>=0.4.0                      # 菜单栏 App
+pyobjc-framework-Vision>=10.0     # 本地 OCR（Apple Vision）
+pyobjc-framework-Quartz>=10.0
+pyobjc-framework-WebKit>=10.0     # 设置窗口（原生窗口里的网页界面）
+pyobjc-framework-UserNotifications>=10.0  # 通知以 Javis 的名义发出（没有它就退回 osascript，显示为「脚本编辑器」）
+tomlkit>=0.12                     # 设置界面写回 config.toml 时保留注释
+pyyaml>=6.0                       # 解析技能 frontmatter（没有也能用内置简易解析）
+certifi                           # HTTPS 根证书（python.org 版 Python 不读系统钥匙串）

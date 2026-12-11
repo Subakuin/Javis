@@ -1,0 +1,10 @@
+# 语音链路（可选）：pip install -r requirements-voice.txt && python -m javis voice-setup
+numpy>=2.0
+sounddevice>=0.5          # 麦克风（自带 PortAudio）
+webrtcvad-wheels>=2.0     # 语音端点检测
+openwakeword>=0.6         # 唤醒词 "Hey Jarvis"（含 onnxruntime）
+sherpa-onnx>=2.0          # SenseVoice 本地中文识别
+edge-tts>=7.0             # 可选：微软在线神经语音
+# 其他可选识别引擎：
+# mlx-whisper             # Apple Silicon 上的 Whisper
+# faster-whisper          # CTranslate2 版 Whisper

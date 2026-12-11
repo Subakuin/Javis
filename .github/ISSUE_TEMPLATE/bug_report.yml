@@ -1,0 +1,71 @@
+name: 问题反馈
+description: 报告 Bug 或异常行为
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请先搜索一下有没有相同的 Issue。
+        **请不要贴出 API Key、ChatGPT 令牌、`config.toml` 全文，或带个人信息的截图。** 安全漏洞请按 SECURITY.md 私下报告。
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 发生了什么
+      description: 你做了什么、看到了什么、本来期望看到什么。
+      placeholder: 例如：在设置窗口用 ChatGPT 账号登录后，模型列表是空的。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 运行 .venv/bin/python -m javis run
+        2. 打开设置，切到「模型」
+        3. ……
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志或报错
+      description: 终端输出，或 `~/.javis/javis.log` 里的相关内容（请先删去个人信息）。
+      render: shell
+  - type: input
+    id: macos
+    attributes:
+      label: macOS 版本
+      placeholder: 例如 macOS 26.1，Apple 芯片
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python 版本
+      placeholder: 例如 3.14.2（python.org）
+  - type: dropdown
+    id: provider
+    attributes:
+      label: 模型接入方式
+      options:
+        - Claude（Anthropic）
+        - OpenAI API Key
+        - ChatGPT 账号登录
+        - 其他 OpenAI 兼容接口
+        - mock（离线）
+        - 和模型无关
+  - type: dropdown
+    id: launch
+    attributes:
+      label: 启动方式
+      options:
+        - Javis.app
+        - 命令行 python -m javis run
+        - 其他命令（chat、voice 等）
+  - type: textarea
+    id: doctor
+    attributes:
+      label: doctor 的输出（可选）
+      description: "`.venv/bin/python -m javis doctor` 的输出，便于排查权限和依赖问题。"
+      render: shell

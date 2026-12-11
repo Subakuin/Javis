@@ -1,0 +1,18 @@
+version: 2
+updates:
+  # requirements*.txt 只写了最低版本，CI 每次都会装最新版来测试。
+  # 所以只在最低版本不够用时才改（主要是安全更新），不为每个新版本开 PR。
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    versioning-strategy: increase-if-necessary
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

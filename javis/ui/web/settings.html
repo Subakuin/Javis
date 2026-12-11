@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Javis 设置</title>
+<style>
+/* 配色：文字对比度 ≥ 4.5:1，输入框边框、开关底色等控件轮廓 ≥ 3:1（WCAG 2.2 AA / HIG 无障碍）。
+   强调色由页面脚本按系统强调色再调整 */
+:root {
+  --bg: #f5f5f7; --sidebar: #ebebed; --card: #ffffff; --text: #1d1d1f; --muted: #65656a; --sep: rgba(0,0,0,.08);
+  --accent: #0070eb; --accent-text: #0062cc; --accent-ui: #0070eb; --ok: #1e7f34; --warn: #c77c02; --danger: #d33128;
+  --input: #ffffff; --border: #8a8a8e; --btn-border: rgba(0,0,0,.16); --track: #8e8e93;
+  --hover: rgba(0,0,0,.05); --press: rgba(0,0,0,.09); --chip: rgba(0,0,0,.06); --focus: var(--accent-text);
+  --tip-bg: rgba(36,36,38,.96); --tip-text: #ffffff;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px; --s8: 32px;  /* 间距只用 4/8px 刻度 */
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1e1e20; --sidebar: #28282b; --card: #2c2c2e; --text: #f2f2f7; --muted: #9e9ea5; --sep: rgba(255,255,255,.08);
+    --accent: #0974e0; --accent-text: #4fa6ff; --accent-ui: #0a84ff; --ok: #30d158; --warn: #ffb340; --danger: #ff5b52;
+    --input: #1c1c1e; --border: #7c7c80; --btn-border: rgba(255,255,255,.16); --track: #7c7c80;
+    --hover: rgba(255,255,255,.06); --press: rgba(255,255,255,.1); --chip: rgba(255,255,255,.1);
+    --tip-bg: rgba(72,72,74,.97);
+  }
+}
+/* 系统「增强对比度」打开时：控件轮廓、开关底色和分隔线更深，次要文字更接近正文 */
+@media (prefers-contrast: more) {
+  :root { --muted: #48484c; --sep: rgba(0,0,0,.25); --border: #6e6e73; --btn-border: rgba(0,0,0,.45); --track: #6e6e73; }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root { --muted: #c7c7cc; --sep: rgba(255,255,255,.28); --border: #a1a1a6; --btn-border: rgba(255,255,255,.45); --track: #8e8e93; }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; }
+body { font: 13px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; color: var(--text);
+       background: var(--bg); -webkit-user-select: none; user-select: none; overflow: hidden; cursor: default; }
+input, select { font: inherit; color: inherit; -webkit-user-select: text; user-select: text; }
+::placeholder { color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0);
+           white-space: nowrap; border: 0; }
+/* 键盘操作（含系统的「键盘导航」）时的焦点框：2px 实线，对比度 ≥ 3:1 */
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+#app { display: flex; height: 100vh; }
+aside { width: 212px; flex: none; background: var(--sidebar); border-right: 1px solid var(--sep); padding: var(--s4) var(--s2); }
+.brand { display: flex; align-items: center; gap: var(--s3); padding: var(--s1) var(--s2) var(--s4); }
+.brand b { display: block; font-size: 15px; letter-spacing: .2px; }
+.brand small { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 11px; }
+.brand small::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
+.brand small.ok::before { background: var(--ok); } .brand small.warn::before { background: var(--warn); }
+.logo { width: 30px; height: 30px; border-radius: 8px; flex: none; position: relative;
+        background: linear-gradient(#1a2645, #050a17); box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+.logo::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; border: 2.5px solid #55d6ff;
+                box-shadow: 0 0 6px #55d6ff, inset 0 0 4px rgba(85,214,255,.6); }
+.logo::after { content: ""; position: absolute; inset: 12.5px; border-radius: 50%; background: radial-gradient(#fff, #6fe0ff 60%, transparent); }
+/* 侧栏（HIG Sidebars）：图标默认用强调色；选中项用强调色底、白字 */
+nav button { display: flex; align-items: center; gap: var(--s2); width: 100%; border: 0; background: none; padding: 6px var(--s2);
+             margin: 0; border-radius: 7px; text-align: left; font: inherit; color: var(--text); position: relative; }
+nav button:hover { background: var(--hover); }
+nav button:not(.active):active { background: var(--press); }
+nav .ico { width: 20px; height: 20px; display: grid; place-items: center; color: var(--accent-text); flex: none; }
+nav .ico svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+nav button.active { background: var(--accent); color: #fff; }
+nav button.active .ico { color: #fff; }
+nav .dot { margin-left: auto; width: 7px; height: 7px; border-radius: 50%; background: var(--accent-text); flex: none; }
+nav button.active .dot { background: #fff; }
+main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+header { padding: var(--s6) var(--s8) var(--s1); }
+header h1 { margin: 0; font-size: 22px; line-height: 1.25; font-weight: 650; }
+header p { margin: 2px 0 0; color: var(--muted); }
+header p, .row .help, .banner, .modal p, .picker .hint, .source span { text-wrap: pretty; }  /* 避免最后一行只剩一两个字 */
+#content { flex: 1; overflow-y: auto; padding: var(--s2) var(--s8) var(--s8); }
+.section { font-size: 13px; line-height: 1.4; font-weight: 600; margin: var(--s6) var(--s1) var(--s2); }
+.card { background: var(--card); border-radius: 10px; box-shadow: 0 0 0 1px var(--sep); }
+.row { display: flex; align-items: center; gap: var(--s4); padding: var(--s2) var(--s4); min-height: 44px; }
+.row + .row { border-top: 1px solid var(--sep); }
+.row .label { flex: 1; min-width: 0; }
+.row .title { font-weight: 500; }
+.row .help { color: var(--muted); font-size: 12px; margin-top: 1px; overflow-wrap: anywhere; }
+.row .control { flex: none; display: flex; align-items: center; gap: var(--s2); max-width: 60%; min-width: 0; }
+.row.wide { flex-direction: column; align-items: stretch; gap: var(--s2); }
+.row.wide .control { max-width: none; }
+.row.wide .control > .checks, .row.wide .control > .tags { flex: 1; }
+.picker { display: flex; flex-direction: column; gap: var(--s1); width: 280px; }
+.picker select, .picker input[type=text] { width: 100%; max-width: none; }
+.picker .hint { color: var(--muted); font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+.err { color: var(--danger); font-size: 12px; margin-top: 2px; }
+.err:empty { display: none; }
+input[type=text], input[type=password], input[type=number], select {
+  height: 26px; border: 1px solid var(--border); border-radius: 6px; background: var(--input); padding: 0 8px; outline: none; }
+input[type=text], input[type=password] { width: 250px; }
+input[type=number] { width: 84px; text-align: right; }
+input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, select:focus {
+  border-color: var(--focus); box-shadow: 0 0 0 1px var(--focus), 0 0 0 4px color-mix(in srgb, var(--focus) 22%, transparent); }
+.invalid input, .invalid select, .invalid .tags { border-color: var(--danger); }
+/* 弹出菜单（pop-up button）：右侧是 macOS 的上下双箭头 */
+select { appearance: none; -webkit-appearance: none; padding-right: 24px; max-width: 280px;
+         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='12'%3E%3Cpath d='M1 4.5l3-3 3 3M1 7.5l3 3 3-3' fill='none' stroke='%23888' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+         background-repeat: no-repeat; background-position: right 9px center; }
+.btn { height: 26px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--btn-border); background: var(--card);
+       color: var(--text); font: inherit; white-space: nowrap; display: inline-flex; align-items: center; gap: var(--s2); }
+.btn:active { filter: brightness(.92); }
+.btn.primary { background: var(--accent); border-color: transparent; color: #fff; }
+.btn.danger { color: var(--danger); }
+.btn:disabled { opacity: .45; }
+/* 开关：HIG 建议分组表单里单行的设置用小号开关；可点范围比外观大一圈 */
+.switch { position: relative; width: 32px; height: 18px; flex: none; display: inline-block; }
+.switch input { opacity: 0; position: absolute; inset: -5px; margin: 0; }
+.switch span { position: absolute; inset: 0; background: var(--track); border-radius: 9px; transition: .18s; pointer-events: none; }
+.switch span::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%;
+                      background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: .18s; }
+.switch input:checked + span { background: var(--accent-ui); }
+.switch input:checked + span::after { transform: translateX(14px); }
+.switch input:disabled + span { opacity: .45; }
+.switch input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+.tags { display: flex; flex-wrap: wrap; gap: var(--s1); align-items: center; padding: var(--s1); border: 1px solid var(--border);
+        border-radius: 7px; background: var(--input); min-height: 34px; }
+.tags:focus-within { border-color: var(--focus); box-shadow: 0 0 0 1px var(--focus), 0 0 0 4px color-mix(in srgb, var(--focus) 22%, transparent); }
+.tag { display: inline-flex; align-items: center; gap: 2px; min-height: 24px; background: var(--chip); border-radius: 5px; padding: 0 0 0 var(--s2); }
+.tag button { border: 0; background: none; color: var(--muted); padding: 0; width: 24px; height: 24px; border-radius: 5px;
+              font-size: 14px; line-height: 1; display: inline-grid; place-items: center; }
+.tag button:hover { background: var(--hover); color: var(--text); }
+.tags input[type=text] { border: 0; box-shadow: none; background: transparent; flex: 1 1 150px; width: 150px; min-width: 0; height: 24px; }
+.checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--s2) var(--s4); }
+.checks label, .inline { display: inline-flex; gap: var(--s2); align-items: center; }
+.checks label { min-height: 24px; }
+.sources { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: var(--s3); }
+.source { border: 1.5px solid var(--sep); background: var(--card); border-radius: 10px; padding: var(--s3); text-align: left;
+          font: inherit; color: var(--text); box-shadow: 0 0 0 1px transparent;
+          display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; }
+.source b { display: block; margin-bottom: var(--s1); }
+.source span { color: var(--muted); font-size: 12px; }
+.source:active { filter: brightness(.97); }
+.source.active { border-color: var(--accent-ui); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-ui) 18%, transparent); }
+.pill { display: inline-block; font-size: 11px; padding: 0 var(--s2); border-radius: 9px; margin-left: var(--s2); font-weight: 500; white-space: nowrap;
+        background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent-text); vertical-align: 1px; }
+.banner { display: flex; gap: var(--s2); align-items: flex-start; padding: var(--s3) var(--s4); border-radius: 10px; margin: var(--s2) 0 var(--s1); }
+.banner.ok { background: color-mix(in srgb, var(--ok) 11%, transparent); }
+.banner.warn { background: color-mix(in srgb, var(--warn) 15%, transparent); }
+.banner.info { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.st { display: inline-flex; align-items: center; gap: 6px; }
+.st::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+.st.ok::before { background: var(--ok); } .st.bad::before { background: var(--danger); } .st.warn::before { background: var(--warn); }
+.banner .st { margin-top: 6px; }
+.banner b { margin-right: var(--s2); }
+.status-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s3); }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; overflow-wrap: anywhere; }
+.ok-text { color: var(--ok); } .err-text { color: var(--danger); }
+footer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); padding: var(--s3) var(--s8);
+         border-top: 1px solid var(--sep); }
+footer .msg { flex: 1 1 12em; min-width: 0; color: var(--muted); }
+footer .actions { display: flex; gap: var(--s2); margin-left: auto; }
+/* 窗口拉宽时：标题、内容、底栏收在同一条最宽 760px 的居中栏里，标签和控件、保存按钮和表单都不会离得太远 */
+header, #content, footer { padding-inline: max(var(--s8), calc((100% - 760px) / 2)); }
+.spinner { width: 11px; height: 11px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+           animation: spin .7s linear infinite; display: inline-block; vertical-align: -1px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+#toast { position: fixed; left: 50%; bottom: 66px; transform: translate(-50%, 16px); background: var(--tip-bg); color: var(--tip-text);
+         padding: var(--s2) var(--s4); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.22), 0 0 0 .5px rgba(255,255,255,.12); opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none;
+         max-width: 70%; text-align: center; }
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+#toast.error { background: rgba(196,43,36,.96); }
+.modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.28); display: grid; place-items: center; }
+.modal { background: var(--card); border-radius: 12px; padding: var(--s6) var(--s6) var(--s4); width: 400px; max-width: calc(100vw - 32px);
+         max-height: calc(100vh - 32px); overflow-y: auto; box-shadow: 0 22px 60px rgba(0,0,0,.35); }
+.modal h2 { margin: 0 0 8px; font-size: 15px; }
+.modal p { margin: 0 0 var(--s4); color: var(--muted); white-space: pre-line; }
+.modal .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s2); }
+.modal .actions .left { margin-right: auto; }  /* 「不保存」靠左，和「取消」「保存」分开（macOS 的习惯） */
+.empty { padding: 40px; text-align: center; color: var(--muted); }
+/* 窗口很窄，或用 ⌘+ 放大到 150% 以上时（WCAG 1.4.4 / 1.4.10）：侧栏收成图标栏，悬停或键盘聚焦时显示名字 */
+@media (max-width: 600px) {
+  aside { width: 52px; padding: var(--s3) var(--s1); }
+  .brand { justify-content: center; padding: 0 0 var(--s3); }
+  .brand > div:not(.logo) { display: none; }
+  nav button { justify-content: center; padding: 6px 0; }
+  nav .name { position: absolute; left: calc(100% + 6px); top: 50%; transform: translateY(-50%); z-index: 10; white-space: nowrap;
+              padding: 2px var(--s2); border-radius: 6px; font-size: 12px; background: var(--tip-bg); color: var(--tip-text);
+              opacity: 0; pointer-events: none; transition: opacity .12s; }
+  nav button:hover .name, nav button:focus-visible .name { opacity: 1; }
+  nav .dot { position: absolute; top: 3px; right: 5px; margin: 0; }
+  header { padding: var(--s4) var(--s4) 0; }
+  header h1 { font-size: 18px; }
+  #content { padding: var(--s2) var(--s4) var(--s6); }
+  footer { padding: var(--s2) var(--s4); }
+}
+@media (max-width: 600px) and (max-height: 380px) {  /* 又窄又矮（放大到 200%）：省掉标志和页面说明 */
+  .brand, header p { display: none; }
+  nav button { padding: 4px 0; }
+}
+/* 放不下「标题在左、控件在右」时（窗口最小宽度下放大到 115% 起）：控件换到标题下面占满一行；开关、单个按钮这类小控件仍留在右边。
+   用视口宽度判断：WebKit 在页面缩放后，容器查询对内容区宽度的判断不可靠 */
+@media (max-width: 735px) {
+  .row:not(.wide) { flex-wrap: wrap; row-gap: var(--s2); }
+  .row:not(.wide) > .label { flex: 1 1 100%; }
+  .row:not(.wide) > .control { flex: 1 1 100%; max-width: 100%; flex-wrap: wrap; }
+  .row:not(.wide) > .control:empty { display: none; }
+  .row:not(.wide):has(> .control > :is(.switch, .btn, .spinner, input[type=number]):only-child) > .label { flex: 1 1 0; }
+  .row:not(.wide):has(> .control > :is(.switch, .btn, .spinner, input[type=number]):only-child) > .control { flex: none; }
+  .row .picker, .row .control > input[type=text], .row .control > select { width: 100%; max-width: none; }
+  .row .control > input[type=password] { flex: 1 1 160px; width: auto; min-width: 0; }
+}
+/* 系统「减弱动态效果」：去掉过渡动画，转圈改成淡入淡出 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+  .spinner { animation: pulse 1s ease-in-out infinite alternate; border-right-color: currentColor; }
+}
+@keyframes pulse { from { opacity: .3; } to { opacity: 1; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside>
+    <div class="brand"><div class="logo" aria-hidden="true"></div><div><b>Javis</b><small id="brand-sub">设置</small></div></div>
+    <nav id="nav" aria-label="设置分类"></nav>
+  </aside>
+  <main>
+    <header><h1 id="page-title">设置</h1><p id="page-desc"></p></header>
+    <div id="content"><div class="empty">正在读取设置…</div></div>
+    <footer>
+      <span class="msg" id="footer-msg"></span>
+      <div class="actions">
+        <button class="btn" id="restart" hidden>立即重启 Javis</button>
+        <button class="btn" id="revert" disabled>还原</button>
+        <button class="btn primary" id="save" disabled>保存</button>
+      </div>
+    </footer>
+  </main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="announcer" class="sr-only" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+const PAGE_INFO = {
+  general: {desc: "名字、简报、通知与网络", icon: '<circle cx="8" cy="8" r="2.3"/><path d="M8 1.6v2.1M8 12.3v2.1M1.6 8h2.1M12.3 8h2.1M3.5 3.5L5 5M11 11l1.5 1.5M3.5 12.5L5 11M11 5l1.5-1.5"/>'},
+  model: {desc: "Javis 用哪个模型思考", icon: '<path d="M7.2 1.8l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/><path d="M12.5 10.6l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6z"/>'},
+  proactive: {desc: "什么时候主动开口、多久一次", icon: '<path d="M4 10.8V7.2a4 4 0 018 0v3.6l1.2 1.6H2.8z"/><path d="M6.6 14.2a1.5 1.5 0 002.8 0"/>'},
+  perception: {desc: "看什么、存多久、哪些应用不看", icon: '<path d="M1.5 8S4 3.6 8 3.6 14.5 8 14.5 8 12 12.4 8 12.4 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2.1"/>'},
+  voice: {desc: "唤醒、识别和播报", icon: '<rect x="5.8" y="1.6" width="4.4" height="8" rx="2.2"/><path d="M3.4 7.6a4.6 4.6 0 009.2 0M8 12.2v2.3"/>'},
+  memory: {desc: "长期记忆、复盘与技能沉淀", icon: '<path d="M2.4 3.2h3.8A1.8 1.8 0 018 5v9.2a1.6 1.6 0 00-1.6-1.6h-4zM13.6 3.2H9.8A1.8 1.8 0 008 5v9.2a1.6 1.6 0 011.6-1.6h4z"/>'},
+  permissions: {desc: "macOS 隐私权限", icon: '<path d="M8 1.6l5.4 2v4c0 3.4-2.4 5.9-5.4 6.9-3-1-5.4-3.5-5.4-6.9v-4z"/><path d="M5.8 8l1.5 1.5 3-3"/>'},
+  about: {desc: "版本、文件位置与 Javis.app", icon: '<circle cx="8" cy="8" r="6.4"/><path d="M8 7.2v4.3M8 4.7v.1"/>'},
+};
+const SOURCES = [
+  {id: "chatgpt", title: "ChatGPT 账号", desc: "用 ChatGPT 套餐额度，不用 API Key"},
+  {id: "openai", title: "OpenAI API Key", desc: "按量计费，或兼容 Responses 的中转"},
+  {id: "anthropic", title: "Claude", desc: "Anthropic API"},
+  {id: "compat", title: "兼容接口", desc: "DeepSeek、通义、Ollama 等"},
+  {id: "mock", title: "离线模板", desc: "不调用模型，只用来试界面"},
+];
+const PROVIDER_OF = {chatgpt: "openai_responses", openai: "openai_responses", anthropic: "anthropic", compat: "openai_compat", mock: "mock"};
+const DEFAULT_MODEL = {chatgpt: "gpt-6.2-sol", openai: "gpt-6.2-sol", anthropic: "claude-opus-5-5", compat: "deepseek-chat"};
+const EFFORT_NAME = {low: "低", medium: "中", high: "高", xhigh: "很高", max: "极高", ultra: "最高"};
+const CUSTOM = "__custom__";  // 模型菜单里「自定义…」项的值
+const QUERY = new URLSearchParams(location.search);
+const SELFTEST = QUERY.has("selftest");
+
+// ---- 系统强调色 ----
+// HIG：按钮、开关、侧栏图标跟随用户在「系统设置 → 外观」里选的强调色。Python 打开窗口时把浅色、深色外观下的
+// 强调色传进来（accent / accent_dark），这里按对比度要求调整：白字放在按钮上 ≥ 4.5:1，强调色文字在卡片上 ≥ 4.5:1，
+// 开关、选中边框这类非文字的强调色对卡片、背景和白色圆钮都 ≥ 3:1。
+const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.trim().replace("#", "").slice(i - 1, i + 1), 16));
+const hexOf = (c) => "#" + c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
+const blend = (a, b, k) => a.map((v, i) => v * (1 - k) + b[i] * k);
+function luminance(c) {
+  const ch = c.map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+}
+const contrast = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+function nudge(color, toward, ok) {  // 一点点混向黑或白，直到满足条件
+  for (let k = 0; k <= 1; k += 0.04) { const c = blend(color, toward, k); if (ok(c)) return c; }
+  return toward;
+}
+function applyAccent() {
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  const hex = QUERY.get(dark ? "accent_dark" : "accent");
+  const root = document.documentElement.style;
+  for (const v of ["--accent", "--accent-text", "--accent-ui"]) root.removeProperty(v);
+  if (!/^[0-9a-f]{6}$/i.test(hex || "")) return;  // 没传就用样式表里的默认蓝
+  const css = getComputedStyle(document.documentElement);
+  const [card, bg, side] = ["--card", "--bg", "--sidebar"].map((v) => rgbOf(css.getPropertyValue(v)));
+  const white = [255, 255, 255], black = [0, 0, 0], base = rgbOf(hex);
+  const fill = nudge(base, black, (c) => contrast(white, c) >= 4.5);
+  const text = nudge(base, dark ? white : black,
+    (c) => [card, bg, side, blend(card, fill, 0.15), blend(bg, fill, 0.1)].every((b) => contrast(c, b) >= 4.5));
+  const uiOk = (c) => [card, bg, white].every((b) => contrast(c, b) >= 3);
+  const ui = uiOk(base) ? base : nudge(base, !dark || luminance(base) > 0.3 ? black : white, uiOk);  // 深色下太暗的才调亮
+  root.setProperty("--accent", hexOf(fill)); root.setProperty("--accent-text", hexOf(text)); root.setProperty("--accent-ui", hexOf(ui));
+}
+applyAccent();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyAccent);
+
+// ---- 小工具 ----
+const $ = (sel, el = document) => el.querySelector(sel);
+const clone = (x) => JSON.parse(JSON.stringify(x));
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k === "text") el.textContent = v;
+    else if (k === "svg") el.innerHTML = `<svg viewBox="0 0 16 16">${v}</svg>`;  // 只用于上面写死的图标
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k in el && typeof v !== "string") el[k] = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat(3)) {
+    if (kid != null && kid !== false) el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+let toastTimer;
+function toast(text, kind = "") {
+  const t = $("#toast");
+  t.setAttribute("aria-live", kind === "error" ? "assertive" : "polite");  // 读屏软件会读出提示
+  t.textContent = text; t.className = "show " + kind;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.classList.remove("show"); }, kind === "error" ? 6500 : 3400);  // 出错的提示多留一会儿
+}
+function announce(text) {  // 只读给读屏软件听：界面上本来就看得到的结果（比如底栏的「已保存」）
+  const a = $("#announcer"); a.textContent = "";
+  setTimeout(() => { a.textContent = text; }, 50);
+}
+let uid = 0;
+const nextId = (prefix) => `${prefix}-${++uid}`;
+// 对话框：Esc 取消，Tab 只在对话框里循环，关掉后焦点回到原来的位置
+function modal(title, body, buttons, cancelValue = false) {
+  return new Promise((resolve) => {
+    const before = document.activeElement;
+    const titleId = nextId("dlg"), bodyId = nextId("dlg");
+    const bg = h("div", {class: "modal-bg"});
+    const box = h("div", {class: "modal", role: "dialog", "aria-modal": "true", "aria-labelledby": titleId, "aria-describedby": bodyId},
+      h("h2", {id: titleId, text: title}), h("p", {id: bodyId, text: body}),
+      h("div", {class: "actions"}, buttons.map((b) => h("button", {
+        class: "btn" + (b.primary ? " primary" : "") + (b.danger ? " danger" : "") + (b.left ? " left" : ""), onclick: () => close(b.value)}, b.text))));
+    const onKey = (e) => {
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(cancelValue); }
+      else if (e.key === "Tab") {
+        const items = [...box.querySelectorAll("button")], i = items.indexOf(document.activeElement);
+        e.preventDefault(); items[(i + (e.shiftKey ? -1 : 1) + items.length) % items.length].focus();
+      }
+    };
+    const close = (v) => {
+      document.removeEventListener("keydown", onKey, true); bg.remove();
+      if (before && document.contains(before)) before.focus();
+      resolve(v);
+    };
+    document.addEventListener("keydown", onKey, true);
+    bg.append(box); document.body.append(bg);
+    (box.querySelector(".primary") || box.querySelector("button")).focus();  // 危险操作默认聚焦「取消」
+  });
+}
+const confirmModal = (title, body, ok = "确定", danger = false) =>
+  modal(title, body, [{text: "取消", value: false}, {text: ok, value: true, primary: !danger, danger}]);
+
+// ---- 与 Python 通信 ----
+const bridge = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.javis;
+let seq = 0;
+const pending = new Map();
+function call(method, params = {}) {
+  if (!bridge) return Promise.reject(new Error("请从 Javis 打开设置：菜单栏 → 设置…，或运行 python -m javis settings"));
+  return new Promise((resolve, reject) => {
+    const id = ++seq;
+    pending.set(id, {resolve, reject});
+    bridge.postMessage(JSON.stringify({id, method, params}));
+  });
+}
+window.__javisReply = (id, ok, data) => {
+  const p = pending.get(id); if (!p) return;
+  pending.delete(id); ok ? p.resolve(data) : p.reject(new Error(String(data)));
+};
+window.__javisEvent = (name, data) => {
+  if (name === "page" && data) go(data);
+  else if (name === "close-request") confirmClose();
+};
+const run = (promise, okText) => promise.then((r) => { if (okText) toast(okText); return r; }).catch((e) => { toast(e.message, "error"); });
+const openTarget = (target) => run(call("open", {target}));
+const openLink = (name) => run(call("open_link", {name}));
+
+// ---- 状态 ----
+let S = null, values = {}, saved = {}, M = null, M0 = null, errors = {}, page = "general", lastSaved = "";
+let loginBusy = false, chatgptModels = [], modelsLoad = {state: "", error: ""}, perSource = {};
+const SOURCE_FIELDS = ["model", "effort", "base_url", "api_key_env"];
+const fieldsOf = (p) => S.fields.filter((f) => f.page === p);
+
+function modelState(v, source) {
+  return {source, model: v["llm.model"] || "", effort: v["llm.effort"] || "medium", base_url: v["llm.base_url"] || "",
+          api_key_env: v["llm.api_key_env"] || "", web_search: v["llm.web_search"] !== false,
+          judge_effort: v["llm_judge.effort"] || "", judge_model: v["llm_judge.model"] || ""};
+}
+const accountModel = (slug) => chatgptModels.find((m) => m.slug === String(slug || "").trim()) || null;
+// 可选的思考深度：按模型来源；ChatGPT 账号的模型列表写明了每个模型自己的档位，再按它收窄
+function effortsFor(source, slug) {
+  const base = S.model.efforts[source] || S.model.efforts[PROVIDER_OF[source]] || [];  // 后者兼容还没重启的旧版后端
+  const own = source === "chatgpt" ? ((accountModel(slug) || {}).efforts || []).filter((e) => base.includes(e)) : [];
+  return own.length ? own : base;
+}
+const defaultEffortFor = (source, slug) => (source === "chatgpt" && (accountModel(slug) || {}).default_effort) || "";
+const pickEffort = (levels, preferred, fallback) => (levels.includes(preferred) ? preferred : levels.includes(fallback) ? fallback : levels[0] || "");
+function effortChoices(levels, def) {
+  const note = (e) => (def ? (e === def ? "（默认）" : "") : e === "medium" ? "（推荐）" : e === "low" ? "（更快）" : "");
+  return levels.map((e) => [e, (EFFORT_NAME[e] || e) + note(e)]);
+}
+const keyNameFor = (m) => (m.source === "anthropic" ? "ANTHROPIC_API_KEY" : (m.api_key_env.trim() || "OPENAI_API_KEY"));
+function modelPatch(m) {
+  if (m.source === "mock") return {llm: {provider: "mock"}};
+  const env = m.api_key_env.trim();
+  const usesUrl = m.source === "openai" || m.source === "compat";
+  return {
+    llm: {provider: PROVIDER_OF[m.source], auth: m.source === "chatgpt" ? "chatgpt" : null, model: m.model.trim(),
+          effort: m.effort || null, base_url: usesUrl && m.base_url.trim() ? m.base_url.trim() : null,
+          api_key_env: usesUrl && env && !(m.source === "openai" && env === "OPENAI_API_KEY") ? env : null,
+          web_search: !!m.web_search},
+    llm_judge: {effort: m.judge_effort || null, model: m.judge_model.trim() || null},
+  };
+}
+const modelDirty = () => !same(modelPatch(M), modelPatch(M0));
+const dirtyIds = () => S.fields.map((f) => f.id).filter((id) => !same(values[id], saved[id]));
+function pageOfField(id) {
+  if (id.startsWith("llm")) return "model";
+  const f = S.fields.find((x) => x.id === id); return f ? f.page : null;
+}
+
+async function load() {
+  S = await call("state");
+  values = clone(S.values); saved = clone(S.values);
+  M = modelState(values, S.model.source); M0 = clone(M); perSource = {};
+  renderBrand(); renderNav();
+  await go(location.hash.slice(1) || lastPage() || "general");  // 没指定页面时回到上次看的那页（HIG）
+  if (S.model.chatgpt) loadChatgptModels();
+}
+function lastPage() {
+  try { return localStorage.getItem("javis.settings.page"); } catch (e) { return null; }
+}
+
+// ---- 导航与页面 ----
+function renderBrand() {
+  const sub = $("#brand-sub");
+  sub.textContent = S.model.ready ? "模型已就绪" : "模型还没配置好";
+  sub.className = S.model.ready ? "ok" : "warn";
+}
+function renderNav() {
+  const dirtyPages = new Set(dirtyIds().map(pageOfField));
+  if (modelDirty()) dirtyPages.add("model");
+  const focused = document.activeElement && document.activeElement.closest("#nav") ? document.activeElement.dataset.page : null;
+  $("#nav").replaceChildren(...S.pages.map((p) => h("button", {class: p.id === page ? "active" : null, "data-page": p.id,
+      "aria-current": p.id === page ? "page" : null, onclick: () => go(p.id)},
+    h("span", {class: "ico", "aria-hidden": "true", svg: PAGE_INFO[p.id].icon}),
+    h("span", {class: "name", text: p.title}), dirtyPages.has(p.id) ? h("span", {class: "dot"}, h("span", {class: "sr-only", text: "（有改动还没保存）"})) : null)));
+  if (focused) $(`#nav [data-page="${focused}"]`)?.focus();  // 重画侧栏时不丢键盘焦点
+}
+async function go(p) {
+  if (!PAGE_INFO[p]) p = "general";
+  page = p; history.replaceState(null, "", "#" + p);
+  try { localStorage.setItem("javis.settings.page", p); } catch (e) { /* 记不住就算了 */ }
+  document.title = S.pages.find((x) => x.id === p).title;  // 窗口标题跟着当前页面（HIG），由 Python 同步到标题栏
+  renderNav(); await renderPage(true);
+}
+// 侧栏的键盘操作：↑ ↓ 切换页面，Home / End 到第一页 / 最后一页
+$("#nav").addEventListener("keydown", (e) => {
+  const ids = S ? S.pages.map((p) => p.id) : [], i = ids.indexOf(page);
+  const next = {ArrowUp: ids[Math.max(0, i - 1)], ArrowDown: ids[Math.min(ids.length - 1, i + 1)], Home: ids[0], End: ids[ids.length - 1]}[e.key];
+  if (!next) return;
+  e.preventDefault();
+  go(next).then(() => $(`#nav [data-page="${next}"]`)?.focus());
+});
+async function renderPage(top = false) {
+  const c = $("#content");
+  const keep = top ? 0 : c.scrollTop;
+  const info = S.pages.find((x) => x.id === page);
+  $("#page-title").textContent = info.title; $("#page-desc").textContent = PAGE_INFO[page].desc;
+  const box = document.createElement("div");
+  const custom = {model: renderModel, permissions: renderPermissions, about: renderAbout}[page];
+  if (custom) custom(box);
+  else {
+    if (page === "voice") voiceStatus(box);
+    box.append(fieldsCard(fieldsOf(page)));
+    if (page === "general") generalExtras(box);
+    if (page === "memory") memoryExtras(box);
+  }
+  c.replaceChildren(box); c.scrollTop = keep;
+  updateFooter();
+}
+
+// ---- 表单控件 ----
+function row(title, help, controls, id, wide = false) {
+  const el = h("div", {class: "row" + (wide ? " wide" : "") + (id && errors[id] ? " invalid" : ""), "data-row": id || null},
+    h("div", {class: "label"}, h("div", {class: "title", id: nextId("t")}, title), help ? h("div", {class: "help", id: nextId("h")}, help) : null,
+      id ? h("div", {class: "err", id: nextId("e"), "data-err": id, text: errors[id] || ""}) : null),
+    h("div", {class: "control"}, controls));
+  labelControls(el);
+  return el;
+}
+// 无障碍：输入框、菜单、开关用这一行的标题做名字，说明和错误做描述（VoiceOver 会读出来）
+function labelControls(r) {
+  const title = r.querySelector(".label > .title");
+  if (!title) return;
+  const desc = [...r.querySelectorAll(".label > .help, .label > .err")].map((x) => x.id).join(" ");
+  const invalid = r.classList.contains("invalid");
+  for (const c of r.querySelectorAll(".control input, .control select, .control .checks")) {
+    if (c.tagName === "INPUT" && c.closest(".checks")) continue;  // 复选框用自己旁边的文字
+    if (!c.hasAttribute("aria-label") && !c.hasAttribute("aria-labelledby")) c.setAttribute("aria-labelledby", title.id);
+    if (desc && !c.hasAttribute("aria-describedby")) c.setAttribute("aria-describedby", desc);
+    if (invalid && c.tagName !== "DIV") c.setAttribute("aria-invalid", "true");  // 读屏软件会说「无效」，再读出错误说明
+  }
+}
+function clearError(id) {
+  if (!errors[id]) return;
+  delete errors[id];
+  const r = document.querySelector(`[data-row="${CSS.escape(id)}"]`);
+  if (!r) return;
+  r.classList.remove("invalid"); r.querySelectorAll("[aria-invalid]").forEach((c) => c.removeAttribute("aria-invalid"));
+  const e = r.querySelector(".err"); if (e) e.textContent = "";
+}
+function toggle(on, set, disabled = false) {
+  return h("label", {class: "switch"},
+    h("input", {type: "checkbox", role: "switch", checked: !!on, disabled, onchange: (e) => set(e.target.checked)}), h("span"));
+}
+function textInput(value, set, attrs = {}) {
+  return h("input", {type: "text", value: value || "", spellcheck: false, autocomplete: "off", ...attrs,
+                     oninput: (e) => set(e.target.value)});
+}
+function selectInput(choices, value, set) {
+  const sel = h("select", {onchange: (e) => set(e.target.value)}, choices.map(([v, label]) => h("option", {value: v, text: label})));
+  if (![...sel.options].some((o) => o.value === String(value ?? ""))) sel.prepend(h("option", {value: String(value), text: String(value)}));
+  sel.value = String(value ?? "");
+  return sel;
+}
+function tagEditor(items, set) {
+  let list = [...items];
+  const input = h("input", {type: "text", placeholder: "输入后按回车添加", spellcheck: false});
+  const box = h("div", {class: "tags", onclick: (e) => { if (e.target === box) input.focus(); }});
+  const commit = () => { set([...list]); draw(); };
+  const draw = () => {
+    box.querySelectorAll(".tag").forEach((t) => t.remove());
+    list.forEach((item, i) => box.insertBefore(h("span", {class: "tag"}, item,
+      h("button", {title: "删除", "aria-label": `删除 ${item}`, onclick: () => { list.splice(i, 1); commit(); input.focus(); }}, "×")), input));
+  };
+  const add = () => {
+    const parts = input.value.split(/[,，]/).map((s) => s.trim()).filter(Boolean);
+    if (!parts.length) return;
+    for (const p of parts) if (!list.includes(p)) list.push(p);
+    input.value = ""; commit();
+  };
+  input.addEventListener("keydown", (e) => {
+    if (e.isComposing || e.keyCode === 229) return;  // 中文输入法选词时的回车不算
+    if (e.key === "Enter") { e.preventDefault(); add(); }
+    else if (e.key === "Backspace" && !input.value && list.length) { list.pop(); commit(); }
+  });
+  input.addEventListener("blur", add);
+  box.append(input); draw();
+  return box;
+}
+function checks(choices, selected, set) {
+  const chosen = new Set(selected);
+  return h("div", {class: "checks", role: "group"}, choices.map(([v, label]) => h("label", {},
+    h("input", {type: "checkbox", checked: chosen.has(v), onchange: (e) => {
+      e.target.checked ? chosen.add(v) : chosen.delete(v);
+      set(choices.map((c) => c[0]).filter((x) => chosen.has(x)));
+    }}), label)));
+}
+function hours(value, set) {
+  const v = Array.isArray(value) && value.length === 2 ? [...value] : [23, 5];
+  const opts = Array.from({length: 24}, (_, i) => [String(i), `${i} 点`]);
+  const pick = (i) => {
+    const sel = selectInput(opts, String(v[i]), (x) => { v[i] = Number(x); set([...v]); });
+    sel.setAttribute("aria-label", i ? "结束时间" : "开始时间");
+    return sel;
+  };
+  return h("span", {class: "inline"}, "从", pick(0), "到", pick(1));
+}
+function fieldControl(f) {
+  const set = (nv) => { values[f.id] = nv; clearError(f.id); lastSaved = ""; updateFooter(); };
+  const v = values[f.id];
+  switch (f.kind) {
+    case "bool": return toggle(v, set);
+    case "int": case "float":
+      return h("input", {type: "number", value: v ?? "", min: f.min, max: f.max, step: f.step || (f.kind === "int" ? 1 : "any"),
+        oninput: (e) => set(e.target.value === "" ? null : Number(e.target.value))});
+    case "text": {
+      const listId = f.suggestions && f.suggestions.length ? "dl-" + f.id.replace(/\W/g, "-") : null;
+      return [textInput(v, set, {placeholder: f.placeholder || null, list: listId}),
+              listId ? h("datalist", {id: listId}, f.suggestions.map((s) => h("option", {value: s}))) : null];
+    }
+    case "choice": return selectInput(f.choices, v ?? "", set);
+    case "list": return tagEditor(v || [], set);
+    case "multi": return checks(f.choices, v || [], set);
+    case "hours": return hours(v, set);
+  }
+  return null;
+}
+function fieldsCard(fields) {
+  return h("div", {class: "card"}, fields.map((f) =>
+    row(f.label, f.help, fieldControl(f), f.id, f.kind === "list" || f.kind === "multi")));
+}
+
+// ---- 通用 / 记忆 / 语音页的附加内容 ----
+function generalExtras(box) {
+  const loginControl = h("span", {class: "help", text: "…"});
+  box.append(h("h2", {class: "section", text: "启动"}), h("div", {class: "card"},
+    row("开机时启动 Javis", "登录 macOS 后自动出现在菜单栏（需要先在「关于」里安装 Javis.app；下次登录时生效）", loginControl)));
+  call("app_status").then((st) => {
+    const sw = toggle(st.login_item, async (on) => {
+      try {
+        await call("set_login_item", {enabled: on});
+        toast(on ? "已设为开机启动（下次登录 macOS 时生效）" : "已取消开机启动");
+      } catch (e) { toast(e.message, "error"); renderPage(); }
+    }, !st.installed);
+    const r = loginControl.closest(".row");
+    loginControl.replaceWith(sw);
+    if (r) labelControls(r);  // 开关是后换上的：补上用这一行标题做名字
+  }).catch(() => { loginControl.textContent = "无法读取"; });
+  box.append(h("h2", {class: "section", text: "人格与数据"}), h("div", {class: "card"},
+    row("人格（SOUL.md）", "Javis 的性格、说话方式和对你的称呼，随时可以改", h("button", {class: "btn", onclick: () => openTarget("soul")}, "编辑")),
+    row("数据目录", h("span", {class: "mono", text: S.paths.data}), h("button", {class: "btn", onclick: () => openTarget("data")}, "在访达中打开"))));
+}
+function memoryExtras(box) {
+  box.append(h("h2", {class: "section", text: "文件"}), h("div", {class: "card"},
+    row("长期记忆", "MEMORY.md 与 USER.md，可以直接编辑", h("button", {class: "btn", onclick: () => openTarget("memories")}, "打开")),
+    row("技能库", "每个技能是一个 SKILL.md", h("button", {class: "btn", onclick: () => openTarget("skills")}, "打开"))));
+}
+function statusText(ok, good, bad, unknown = "未知") {
+  return h("span", {class: "st " + (ok === true ? "ok" : ok === false ? "bad" : "warn"), text: ok === true ? good : ok === false ? bad : unknown});
+}
+const statusLine = (st, text) => h("span", {class: "status-line"}, st, h("span", {text}));
+function micInfo(st) {
+  if (st.mic_device === false) return [false, "没有找到麦克风（台式 Mac 可以连 AirPods 或外接麦克风）"];
+  return {authorized: [true, "已授权"], denied: [false, "被拒绝：到「权限」里打开"], restricted: [false, "受系统限制"],
+          not_determined: [null, "还没询问过（第一次使用语音时会询问）"]}[st.microphone] || [null, "未知"];
+}
+function voiceStatus(box) {
+  const card = h("div", {class: "card"}, row("正在检查语音组件…", null, h("span", {class: "spinner"})));
+  box.append(h("h2", {class: "section", text: "状态"}), card, h("h2", {class: "section", text: "设置"}));
+  call("voice_status").then((st) => {
+    const [micOk, micText] = micInfo(st);
+    card.replaceChildren(
+      row("语音依赖", statusText(st.deps, "已安装", "未安装：pip install -r requirements-voice.txt"), null),
+      row("SenseVoice 识别模型", statusText(st.sensevoice, "已下载", "未下载：python -m javis voice-setup"), null),
+      row("麦克风", statusText(micOk, micText, micText, micText), null),
+      row("试听播报", "用下面选的播报方式和音色读一句", h("button", {class: "btn", onclick: (e) => preview(e.currentTarget)}, "试听")));
+  }).catch((e) => card.replaceChildren(row("无法检查语音组件", e.message, null)));
+}
+async function preview(btn) {
+  btn.disabled = true;
+  await run(call("tts_preview", {voice: {tts: values["voice.tts"], say_voice: values["voice.say_voice"] || "", tts_voice: values["voice.tts_voice"] || ""}}));
+  btn.disabled = false;
+}
+
+// ---- 模型页 ----
+function renderModel(box) {
+  const info = S.model;
+  box.append(h("div", {class: "banner " + (info.ready ? "ok" : "warn")}, h("span", {class: "st " + (info.ready ? "ok" : "warn")}),
+    h("div", {}, h("b", {text: info.ready ? "可以使用" : "还不能使用"}), info.message,
+      modelDirty() ? h("div", {class: "help", text: "下面有改动还没保存：保存后才会生效"}) : null)));
+  // 模型来源是一组单选：读屏软件读成单选按钮；整组只占一个 Tab 位（选中的那张），组内用方向键切换（WAI-ARIA 单选组）
+  const srcLabel = nextId("src"), cur = SOURCES.some((s) => s.id === M.source) ? M.source : SOURCES[0].id;
+  box.append(h("h2", {class: "section", id: srcLabel, text: "模型来源"}), h("div", {class: "sources", role: "radiogroup", "aria-labelledby": srcLabel,
+    onkeydown: (e) => {
+      const step = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key];
+      if (!step) return;
+      e.preventDefault();
+      const ids = SOURCES.map((s) => s.id), next = ids[(ids.indexOf(M.source) + step + ids.length) % ids.length];
+      setSource(next); $(`.source[data-source="${next}"]`)?.focus();
+    }}, SOURCES.map((s) =>
+    h("button", {class: "source" + (M.source === s.id ? " active" : ""), role: "radio", "aria-checked": String(M.source === s.id),
+                 tabindex: s.id === cur ? "0" : "-1", "data-source": s.id, onclick: () => setSource(s.id)}, h("b", {text: s.title}), h("span", {text: s.desc})))));
+  if (M.source === "chatgpt") box.append(h("h2", {class: "section", text: "ChatGPT 账号"}), chatgptCard());
+  if (M.source === "mock") {
+    box.append(h("div", {class: "banner info"}, "离线模板只会回复固定的话，用来在没有模型时试用界面和流程。"));
+    return;
+  }
+  box.append(h("h2", {class: "section", text: "模型"}), modelCard());
+  if (M.source !== "chatgpt") box.append(h("h2", {class: "section", text: "API Key（保存在 macOS 钥匙串）"}), keyCard());
+  box.append(h("h2", {class: "section", text: "主动建议的评审"}), judgeCard());
+}
+function setSource(src) {
+  if (M.source === src) return;
+  perSource[M.source] = Object.fromEntries(SOURCE_FIELDS.map((k) => [k, M[k]]));  // 切回来时还原
+  if (src !== "mock") {
+    const back = perSource[src] || (M0.source === src ? M0 : null);
+    for (const k of SOURCE_FIELDS) M[k] = back ? back[k] : "";
+    if (!M.model) M.model = DEFAULT_MODEL[src];
+    const levels = effortsFor(src, M.model);
+    if (!levels.includes(M.effort)) M.effort = pickEffort(levels, defaultEffortFor(src, M.model), "medium");
+    if (M.judge_effort && !effortsFor(src, M.judge_model || M.model).includes(M.judge_effort)) M.judge_effort = "low";
+  }
+  M.source = src; lastSaved = "";
+  renderPage();
+  if (src === "chatgpt") loadChatgptModels();
+}
+const modelChanged = (id) => { if (id) clearError(id); lastSaved = ""; updateFooter(); };
+function chatgptCard() {
+  const st = S.model.chatgpt;
+  if (loginBusy) {
+    return h("div", {class: "card"}, row(h("span", {class: "inline"}, h("span", {class: "spinner"}), "正在等浏览器里的授权…"),
+      "在打开的网页里点「Continue with ChatGPT」并同意，完成后会自动回到这里。", h("button", {class: "btn", onclick: () => call("chatgpt_cancel")}, "取消")));
+  }
+  if (st) {
+    return h("div", {class: "card"}, row(h("span", {}, "已登录", h("span", {class: "pill", text: "Using ChatGPT plan"})),
+      (st.email ? `账号：${st.email}；` : "") + "用量与 ChatGPT、Codex 共用，Plus 套餐有 5 小时上限",
+      [h("button", {class: "btn", onclick: () => openLink("usage")}, "Manage usage"), h("button", {class: "btn", onclick: logout}, "退出登录")]));
+  }
+  return h("div", {class: "card"}, row("用 ChatGPT 账号登录", "在浏览器里授权一次，之后 Javis 用你的 ChatGPT 套餐额度，不需要 API Key。",
+    h("button", {class: "btn primary", onclick: login}, "Continue with ChatGPT")));
+}
+async function login() {
+  loginBusy = true; renderPage();
+  try {
+    const res = await call("chatgpt_login");
+    S.model = res.model; loginBusy = false; renderBrand(); renderPage();
+    toast(`已登录：${res.email || "ChatGPT 账号"}`);
+    if (res.welcome) await modal(S.welcome.title, S.welcome.body, [{text: "Got it", value: true, primary: true}]);
+    loadChatgptModels();
+  } catch (e) {
+    loginBusy = false; renderPage();
+    if (!/取消/.test(e.message)) toast(e.message, "error");
+  }
+}
+async function logout() {
+  if (!await confirmModal("退出 ChatGPT 登录？", "会撤销 Javis 的授权。之后要用 ChatGPT 套餐，需要重新登录。", "退出登录", true)) return;
+  try {
+    const res = await call("chatgpt_logout");
+    S.model = res.model; chatgptModels = []; modelsLoad = {state: "", error: ""}; renderBrand(); renderPage();
+    toast(res.message, res.ok ? "" : "error");
+  } catch (e) { toast(e.message, "error"); }
+}
+async function loadChatgptModels(force = false) {
+  if (!S.model.chatgpt || modelsLoad.state === "loading" || (chatgptModels.length && !force)) return;
+  modelsLoad = {state: "loading", error: ""};
+  if (page === "model") renderPage();
+  try { chatgptModels = await call("chatgpt_models"); modelsLoad = {state: "", error: ""}; }
+  catch (e) { chatgptModels = []; modelsLoad = {state: "error", error: e.message}; }
+  if (page === "model") renderPage();
+}
+// 模型菜单（HIG 弹出按钮）：列出全部模型，官方隐藏的单独一组放最后，末尾是「自定义…」，选它再填写模型名。
+// 不用 <datalist>：它只显示和输入框里文字匹配的项，已经填了模型名时就只剩一个。
+function modelOptions(source) {
+  if (source === "chatgpt" && chatgptModels.length) return chatgptModels;
+  return (S.model.suggestions[PROVIDER_OF[source]] || []).map((slug) => ({slug, name: slug}));
+}
+function modelHint(o) {  // 例：gpt-6.2-sol：Latest frontier model.（上下文 500K）
+  const meta = [o.context_window ? `上下文 ${Math.round(o.context_window / 1000)}K` : "",
+                o.replaced_by ? `即将下线，官方建议换成 ${(accountModel(o.replaced_by) || {}).name || o.replaced_by}` : ""]
+    .filter(Boolean).join("；");
+  const desc = o.description || "";
+  return (o.name !== o.slug ? `${o.slug}：` : "") + desc + (meta ? (desc ? `（${meta}）` : meta) : "");
+}
+function modelPicker(value, options, onChange, {empty = null} = {}) {
+  value = value || "";
+  const find = (v) => options.find((o) => o.slug === v.trim());
+  const opt = (o) => h("option", {value: o.slug, text: o.replaced_by ? `${o.name}（即将下线）` : o.name});
+  const visible = options.filter((o) => !o.hidden), hidden = options.filter((o) => o.hidden);
+  const sel = h("select", {onchange: () => {
+      if (sel.value === CUSTOM) { input.hidden = false; input.focus(); input.select(); return; }
+      input.hidden = true; input.value = sel.value; onChange(sel.value); drawHint();
+    }},
+    empty !== null ? h("option", {value: "", text: empty}) : null,
+    visible.map(opt),
+    hidden.length ? h("optgroup", {label: "官方隐藏的模型"}, hidden.map(opt)) : null,
+    h("hr"), h("option", {value: CUSTOM, text: "自定义…"}));
+  const input = textInput(value, (v) => { onChange(v); drawHint(); }, {class: "mono", placeholder: "填写模型名", "aria-label": "自定义模型名"});
+  const hint = h("div", {class: "hint"});
+  const drawHint = () => { const o = find(input.value); hint.textContent = o ? modelHint(o) : ""; hint.hidden = !hint.textContent; };
+  const custom = value ? !find(value) : empty === null;
+  sel.value = custom ? CUSTOM : value.trim();
+  input.hidden = !custom; drawHint();
+  return h("div", {class: "picker"}, sel, input, hint);
+}
+function modelHelp() {
+  const usual = "常用的模型可以直接选；其他模型选「自定义…」再填写";
+  if (M.source !== "chatgpt") return usual;
+  if (!S.model.chatgpt) return "登录后会列出你的账号能用的全部模型";
+  if (modelsLoad.state === "loading") return h("span", {class: "inline"}, h("span", {class: "spinner"}), "正在读取你的账号能用的模型…");
+  if (modelsLoad.state === "error") return h("span", {class: "err-text", text: `没能读取账号的模型列表：${modelsLoad.error}`});
+  if (!chatgptModels.length) return usual;
+  const hidden = chatgptModels.filter((m) => m.hidden).length;
+  return `列表来自你的账号：${chatgptModels.length - hidden} 个可选` + (hidden ? `，另有 ${hidden} 个官方隐藏的放在最后` : "");
+}
+const effortHelp = () => "越高越聪明，也越慢、越费额度" + (M.source === "chatgpt" && accountModel(M.model) ? "；档位由所选模型决定" : "");
+const effortSelect = () => selectInput(effortChoices(effortsFor(M.source, M.model), defaultEffortFor(M.source, M.model)), M.effort,
+  (v) => { M.effort = v; modelChanged("llm.effort"); });
+function judgeEffortSelect() {
+  const slug = M.judge_model || M.model;
+  return selectInput([["", "与主模型相同"], ...effortChoices(effortsFor(M.source, slug), defaultEffortFor(M.source, slug))], M.judge_effort,
+    (v) => { M.judge_effort = v; modelChanged("llm_judge.effort"); });
+}
+function refreshEfforts() {  // 换了模型后只重画思考深度那两行，不打断正在输入的框
+  const swap = (id, el) => { const r = document.querySelector(`[data-row="${id}"]`); if (r) { r.querySelector(".control").replaceChildren(el); labelControls(r); } };
+  swap("llm.effort", effortSelect());
+  swap("llm_judge.effort", judgeEffortSelect());
+  const help = document.querySelector('[data-row="llm.effort"] .help');
+  if (help) help.textContent = effortHelp();
+}
+function onModelChange(v) {
+  M.model = v; modelChanged("llm.model");
+  const levels = effortsFor(M.source, v);
+  if (levels.length && !levels.includes(M.effort)) { M.effort = pickEffort(levels, defaultEffortFor(M.source, v), "medium"); modelChanged("llm.effort"); }
+  refreshEfforts();
+}
+function onJudgeChange(v) {
+  M.judge_model = v; modelChanged("llm_judge.model");
+  const levels = effortsFor(M.source, v || M.model);
+  if (M.judge_effort && !levels.includes(M.judge_effort)) { M.judge_effort = levels.includes("low") ? "low" : ""; modelChanged("llm_judge.effort"); }
+  refreshEfforts();
+}
+function modelCard() {
+  const chatgpt = M.source === "chatgpt";
+  const retry = chatgpt && modelsLoad.state === "error" ? h("button", {class: "btn", onclick: () => loadChatgptModels(true)}, "重试") : null;
+  const card = h("div", {class: "card"},
+    row("模型", modelHelp(), [modelPicker(M.model, modelOptions(M.source), onModelChange), retry], "llm.model"),
+    row("思考深度", effortHelp(), effortSelect(), "llm.effort"));
+  if (M.source === "openai" || M.source === "compat") {
+    card.append(
+      row("接口地址", M.source === "openai" ? "留空用官方接口；用中转时填它的地址（需要支持 /v1/responses）" : "兼容 Chat Completions 的地址",
+        textInput(M.base_url, (v) => { M.base_url = v; modelChanged("llm.base_url"); },
+          {placeholder: M.source === "openai" ? "https://api.openai.com/v1" : "https://api.deepseek.com/v1"}), "llm.base_url"),
+      row("Key 名称", "在钥匙串里保存 Key 用的名字（也是环境变量名）",
+        textInput(M.api_key_env, (v) => { M.api_key_env = v.toUpperCase(); modelChanged("llm.api_key_env"); drawKeyStatus(); },
+          {placeholder: "OPENAI_API_KEY", class: "mono"}), "llm.api_key_env"));
+  }
+  if (M.source !== "compat") {
+    card.append(row("联网搜索", "需要时让模型搜索网页（服务端工具，可能另外计费或不受支持）",
+      toggle(M.web_search, (v) => { M.web_search = v; modelChanged("llm.web_search"); }), "llm.web_search"));
+  }
+  card.append(row("测试连接", h("span", {id: "test-result", role: "status", text: "用上面的设置发一句话试试（不用先保存）"}),
+    h("button", {class: "btn", id: "test-btn", onclick: testModel}, "测试")));
+  return card;
+}
+async function testModel() {
+  const btn = $("#test-btn"), out = $("#test-result");
+  btn.disabled = true; out.className = ""; out.replaceChildren(h("span", {class: "inline"}, h("span", {class: "spinner"}), "正在测试…"));
+  try {
+    const res = await call("test_model", {llm: modelPatch(M).llm});
+    out.className = res.ok ? "ok-text" : "err-text";
+    out.textContent = res.ok ? `✓ 连接正常（${(res.ms / 1000).toFixed(1)} 秒）：${res.reply}` : `✗ ${res.error}`;
+  } catch (e) { out.className = "err-text"; out.textContent = "✗ " + e.message; }
+  btn.disabled = false;
+}
+function keyCard() {
+  const input = h("input", {type: "password", id: "key-input", placeholder: "粘贴 API Key", autocomplete: "off", spellcheck: false});
+  const linkName = M.source === "anthropic" ? "claude_keys" : M.source === "openai" ? "openai_keys" : null;
+  const card = h("div", {class: "card"},
+    row(h("span", {class: "inline"}, "API Key", h("span", {class: "mono help", id: "key-name"})), h("span", {id: "key-status"}),
+      [input, h("button", {class: "btn", onclick: saveKey}, "保存")]),
+    row("说明", "Key 只保存在这台 Mac 的钥匙串里，不写进配置文件；从 Javis.app 启动时也能读到。",
+      [linkName ? h("button", {class: "btn", onclick: () => openLink(linkName)}, "获取 Key") : null,
+       h("button", {class: "btn danger", id: "key-delete", onclick: deleteKey}, "删除")]));
+  setTimeout(drawKeyStatus);
+  return card;
+}
+function drawKeyStatus() {
+  const name = keyNameFor(M), st = S.secrets[name] || {};
+  const nameEl = $("#key-name"), status = $("#key-status"), del = $("#key-delete");
+  if (!nameEl) return;
+  nameEl.textContent = name;
+  let text = "还没有保存";
+  if (st.saved) text = `已保存在钥匙串（${st.saved}）`;
+  else if (st.env) text = "已在环境变量里设置（从 Javis.app 启动时可能读不到，建议保存到钥匙串）";
+  else if (M.source === "anthropic" && S.model.ant_profile) text = "检测到 ant 登录态，可以不填";
+  status.textContent = text;
+  status.className = "st " + (st.saved || st.env ? "ok" : "warn");
+  del.disabled = !st.saved;
+}
+async function saveKey() {
+  const input = $("#key-input"), name = keyNameFor(M);
+  if (!input.value.trim()) { toast("先粘贴 API Key", "error"); input.focus(); return; }
+  try {
+    const res = await call("set_secret", {name, value: input.value});
+    input.value = "";
+    S.secrets[name] = {saved: res.saved, env: false}; S.model = res.model;
+    renderBrand(); renderPage(); toast(`已保存到钥匙串：${name}`);
+  } catch (e) { toast(e.message, "error"); }
+}
+async function deleteKey() {
+  const name = keyNameFor(M);
+  if (!await confirmModal(`删除 ${name}？`, "会从钥匙串里删掉这个 Key。", "删除", true)) return;
+  try {
+    const res = await call("delete_secret", {name});
+    S.secrets[name] = {saved: "", env: false}; S.model = res.model;
+    renderBrand(); renderPage(); toast("已删除");
+  } catch (e) { toast(e.message, "error"); }
+}
+function judgeCard() {
+  return h("div", {class: "card"},
+    row("思考深度", "主动建议前先判断“要不要开口”，调用比较频繁，建议用低", judgeEffortSelect(), "llm_judge.effort"),
+    row("评审模型", "默认与主模型相同；想省额度可以选更便宜的模型",
+      modelPicker(M.judge_model, modelOptions(M.source), onJudgeChange, {empty: "与主模型相同"}), "llm_judge.model"));
+}
+
+// ---- 权限页 ----
+function renderPermissions(box) {
+  box.append(h("div", {class: "banner info"}, h("div", {},
+    "macOS 把这些权限记在启动 Javis 的应用名下：从 Javis.app 打开时是 Javis，从终端运行时是「终端」。",
+    h("div", {class: "help", text: "授予「屏幕录制」后需要重启 Javis 才生效。"}))));
+  const card = h("div", {class: "card"}, row("正在检查…", null, h("span", {class: "spinner"})));
+  box.append(h("h2", {class: "section", id: "perm-host"}), card);
+  call("permissions").then((p) => drawPermissions(card, p)).catch((e) => card.replaceChildren(row("无法检查权限", e.message, null)));
+}
+function drawPermissions(card, p) {
+  $("#perm-host").textContent = `当前运行方式：${p.host}`;
+  const [micOk, micText] = micInfo(p);
+  const act = (kind, label, primary = false) => h("button", {class: "btn" + (primary ? " primary" : ""), onclick: async (e) => {
+    e.currentTarget.disabled = true;
+    try {
+      if (label === "打开系统设置") { await call("open_privacy", {kind}); e.currentTarget.disabled = false; return; }
+      drawPermissions(card, await call("request_permission", {kind}));
+    } catch (err) { toast(err.message, "error"); e.currentTarget.disabled = false; }
+  }}, label);
+  card.replaceChildren(
+    row("辅助功能", statusLine(statusText(p.accessibility, "已允许", "未允许"), "读取窗口标题；没有它只能看到应用名"), act("accessibility", "打开系统设置")),
+    row("屏幕录制", statusLine(statusText(p.screen, "已允许", "未允许"), "截屏理解你在做什么"),
+      [p.screen ? null : act("screen", "请求授权", true), act("screen", "打开系统设置")]),
+    row("自动化（System Events）", statusLine(statusText(p.automation, "已允许", "未允许", "未检查"), "读取前台窗口；检查时可能会弹出授权框"),
+      [act("automation", "检查"), act("automation", "打开系统设置")]),
+    row("麦克风", statusLine(statusText(micOk, micText, micText, micText), "语音唤醒和语音指令"),
+      [micOk || p.mic_device === false ? null : act("microphone", "请求授权"), act("microphone", "打开系统设置")]));
+}
+
+// ---- 关于页 ----
+function renderAbout(box) {
+  const appCard = h("div", {class: "card"}, row("正在检查…", null, h("span", {class: "spinner"})));
+  box.append(h("h2", {class: "section", text: "Javis.app"}), appCard);
+  call("app_status").then((st) => drawApp(appCard, st)).catch((e) => appCard.replaceChildren(row("无法读取", e.message, null)));
+  box.append(h("h2", {class: "section", text: "文件位置"}), h("div", {class: "card"},
+    row("配置文件", h("span", {class: "mono", text: S.paths.config}), h("button", {class: "btn", onclick: () => openTarget("config")}, "打开")),
+    row("数据目录", h("span", {class: "mono", text: S.paths.data}), h("button", {class: "btn", onclick: () => openTarget("data")}, "打开")),
+    row("日志", "出问题时可以把它发给开发者", h("button", {class: "btn", onclick: () => openTarget("log")}, "打开"))));
+  box.append(h("h2", {class: "section", text: "版本"}), h("div", {class: "card"},
+    row(`Javis ${S.version}`, `当前运行方式：${S.host.name}`, null),
+    row("项目目录", h("span", {class: "mono", text: S.paths.project}), null)));
+}
+function drawApp(card, st) {
+  const install = async (e) => {
+    const btn = e.currentTarget; btn.disabled = true; btn.prepend(h("span", {class: "spinner"}));
+    try {
+      drawApp(card, await call("install_app"));
+      toast("已安装：用 Spotlight（⌘ 空格）搜索 Javis 就能打开");
+    } catch (err) { toast(err.message, "error"); btn.disabled = false; btn.querySelector(".spinner")?.remove(); }
+  };
+  const remove = async () => {
+    if (!await confirmModal("移除 Javis.app？", "会把 ~/Applications/Javis.app 移到废纸篓，并取消开机启动。项目代码和数据不受影响。", "移到废纸篓", true)) return;
+    try { drawApp(card, await call("remove_app")); toast("已移到废纸篓"); } catch (err) { toast(err.message, "error"); }
+  };
+  const note = "App 直接运行这个项目里的代码：改代码后重启就生效；移动了项目目录需要重新安装（之后可能要重新授权屏幕录制等权限）。";
+  if (!st.installed) {
+    card.replaceChildren(row("安装 Javis.app", "生成 ~/Applications/Javis.app：用 Spotlight 或双击打开，只在菜单栏显示，macOS 权限记在 Javis 名下。",
+      h("button", {class: "btn primary", onclick: install}, "安装")), row("说明", note, null));
+    return;
+  }
+  card.replaceChildren(
+    row(h("span", {}, statusText(true, "已安装")), [h("span", {class: "mono", text: st.path}),
+      st.current ? null : h("div", {class: "err-text", text: "它指向的是另一个项目目录，建议重新安装"})],
+      [h("button", {class: "btn", onclick: () => openTarget("app")}, "在访达中显示"),
+       h("button", {class: "btn", onclick: install}, "重新安装"), h("button", {class: "btn danger", onclick: remove}, "移除")]),
+    row("说明", note, null));
+}
+
+// ---- 保存 ----
+const dirtyCount = () => dirtyIds().length + (modelDirty() ? 1 : 0);
+let reportedUnsaved = 0;
+function updateFooter() {
+  if (!S) return;
+  const n = dirtyCount();
+  if (bridge && n !== reportedUnsaved) {  // 告诉窗口还有几项没保存：关窗时先问一句
+    reportedUnsaved = n;
+    bridge.postMessage(JSON.stringify({id: 0, method: "unsaved", params: {count: n}}));
+  }
+  $("#save").disabled = !n; $("#revert").disabled = !n;
+  const showRestart = !n && !!lastSaved && S.host.restart && lastSaved.startsWith("已保存");
+  $("#restart").hidden = !showRestart;
+  $("#footer-msg").textContent = n ? `有 ${n} 项改动还没保存` : lastSaved;
+  renderNav();
+}
+async function save() {
+  const patch = {};
+  for (const id of dirtyIds()) {
+    const i = id.indexOf(".");
+    (patch[id.slice(0, i)] ||= {})[id.slice(i + 1)] = values[id];
+  }
+  if (modelDirty()) for (const [sec, obj] of Object.entries(modelPatch(M))) Object.assign(patch[sec] ||= {}, obj);
+  if (!Object.keys(patch).length) return;
+  $("#save").disabled = true;
+  try {
+    const res = await call("save", {patch});
+    if (!res.ok) {
+      errors = res.errors;
+      const first = pageOfField(Object.keys(errors)[0]) || page;
+      toast(`有 ${Object.keys(errors).length} 项需要修改`, "error");
+      if (first !== page) await go(first); else await renderPage();
+      document.querySelector('.row.invalid [aria-invalid="true"]')?.focus();  // 焦点移到第一个要改的地方
+      return;
+    }
+    errors = {};
+    S.values = res.values; values = clone(res.values); saved = clone(res.values); S.model = res.model;
+    M = modelState(values, S.model.source); M0 = clone(M); perSource = {};
+    lastSaved = res.changed.length ? (S.host.restart ? `已保存 ${res.changed.length} 项，重启 Javis 后生效`
+      : `已保存 ${res.changed.length} 项；如果 Javis 正在运行，重启后生效`) : "没有需要保存的改动";
+    renderBrand(); await renderPage(); announce(lastSaved);
+  } catch (e) { toast(e.message, "error"); updateFooter(); }
+}
+function revert() {
+  values = clone(saved); M = clone(M0); errors = {}; lastSaved = ""; perSource = {};
+  renderPage();
+}
+// 关窗时还有没保存的改动（窗口发来 close-request）：保存 / 不保存 / 取消
+async function confirmClose() {
+  if (document.querySelector(".modal-bg")) return;
+  const closeNow = () => bridge.postMessage(JSON.stringify({id: 0, method: "close", params: {}}));
+  const n = dirtyCount();
+  if (!n) { closeNow(); return; }
+  const choice = await modal("要保存改动吗？", `有 ${n} 项改动还没保存。选「不保存」会丢掉这些改动。`,
+    [{text: "不保存", value: "discard", left: true}, {text: "取消", value: false}, {text: "保存", value: "save", primary: true}]);
+  if (choice === "save") { await save(); if (dirtyCount()) return; }  // 保存失败（有要改的项）就留在窗口里
+  else if (choice !== "discard") return;
+  closeNow();
+}
+$("#save").addEventListener("click", save);
+$("#revert").addEventListener("click", revert);
+$("#restart").addEventListener("click", async () => {
+  try { await call("restart", {page}); $("#footer-msg").textContent = "正在重启 Javis…"; $("#restart").hidden = true; }
+  catch (e) { toast(e.message, "error"); }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.metaKey && e.key.toLowerCase() === "s") { e.preventDefault(); if (!$("#save").disabled) save(); }
+});
+
+// ---- 启动 ----
+async function selftest() {
+  for (let i = 0; i < 60 && document.querySelector("#content .spinner"); i++) await new Promise((r) => setTimeout(r, 100));
+  await new Promise((r) => setTimeout(r, 200));
+  const report = {ok: true, page, title: $("#page-title").textContent, nav: document.querySelectorAll("#nav button").length,
+                  rows: document.querySelectorAll("#content .row").length, sources: document.querySelectorAll(".source").length};
+  report.ok = report.nav === S.pages.length && report.rows > 0;
+  bridge.postMessage(JSON.stringify({id: 0, method: "selftest", params: report}));
+}
+load().then(() => { if (SELFTEST) selftest(); }).catch((e) => {
+  $("#content").replaceChildren(h("div", {class: "empty", text: e.message}));
+  if (SELFTEST && bridge) bridge.postMessage(JSON.stringify({id: 0, method: "selftest", params: {ok: false, error: e.message}}));
+});
+</script>
+</body>
+</html>
